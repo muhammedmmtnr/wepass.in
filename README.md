@@ -110,11 +110,15 @@ JWT_SECRET="wepass-jwt-secret-secure-key-restaurant-system-2026"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 GOOGLE_SCRIPT_WEB_APP_URL="https://script.google.com/macros/s/AKfycbzTLSjASt2__mY0DJcp0anr3E8XVxQX5au6H54rKKqxqZy9R8vhKoLKGR-vTx6nXT0Q/exec"
 GOOGLE_SCRIPT_API_SECRET="<same random secret configured in Apps Script Script Properties>"
+SHEET_WEBHOOK_URL="https://script.google.com/macros/s/<deployment-id>/exec"
+SHEET_WEBHOOK_SECRET="<same random secret configured as API_SECRET in Apps Script Script Properties>"
 ```
 
 ### Demo requests and administration
 
-The public demo form posts to `/api/demo-requests`. The API validates the required full name, international WhatsApp number, and business name; city is optional. It stores each request in the application's Prisma database with a generated lead ID, creation time, and `NEW` status. Repeated submissions using the same request ID are idempotent, and a repeat request for the same business and WhatsApp number within 24 hours reuses the saved lead instead of creating another.
+The homepage demo form posts to `/api/demo`. The server validates the required full name, international WhatsApp number, and business name; city is optional. It sends the request to the Google Apps Script URL configured by `SHEET_WEBHOOK_URL`, and never sends the webhook URL or secret to the browser. The script writes the five columns `Timestamp`, `Full name`, `WhatsApp`, `Business`, and `City` to the existing `BOOK A DEMO` tab. Configure `SHEET_WEBHOOK_SECRET` in Vercel and set the matching value as the Apps Script `API_SECRET` Script Property. The route applies best-effort per-instance rate limiting and rejects submissions with a filled honeypot field.
+
+The separate `/api/demo-requests` endpoint remains available for the application database and admin lead workflow. General business enquiries continue to use `/api/leads` and their existing Google Apps Script integration.
 
 Apply the updated Prisma schema to each environment with `npm run prisma:push` using that environment's `DATABASE_URL`. Production must use a persistent database; in particular, SQLite deployments need persistent storage. Do not run this command against a production database until its target and backup are verified.
 

@@ -1,5 +1,7 @@
 const SPREADSHEET_ID = '1ucfsdaEja37Pf1rcFEeGTh-hxDR50tO-lZHMO-vSzZc';
 const SHEET_NAME = 'WE PASS Leads';
+const DEMO_SHEET_NAME = 'BOOK A DEMO';
+const DEMO_HEADERS = ['Timestamp', 'Full name', 'WhatsApp', 'Business', 'City'];
 const TIME_ZONE = 'Asia/Kolkata';
 const HEADERS = [
   'Timestamp',
@@ -43,6 +45,12 @@ function doPost(event) {
 
     if (!expectedSecret || !constantTimeEquals(body.apiSecret, expectedSecret)) {
       return jsonResponse({ success: false, error: 'Unauthorized request.' });
+    }
+
+    if (body.formType === 'homepage_demo') {
+      lock = LockService.getScriptLock();
+      lock.waitLock(10000);
+      return saveHomepageDemo(body);
     }
 
     const lead = validateLead(body);
@@ -99,6 +107,41 @@ function doPost(event) {
   } finally {
     if (lock && lock.hasLock()) lock.releaseLock();
   }
+}
+
+function saveHomepageDemo(body) {
+  const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+  const whatsapp = typeof body.whatsapp === 'string' ? body.whatsapp.trim() : '';
+  const business = typeof body.business === 'string' ? body.business.trim() : '';
+  const city = typeof body.city === 'string' ? body.city.trim() : '';
+  if (!fullName || !business || !/^\+\d{8,15}$/.test(whatsapp)) {
+    return jsonResponse({ success: false, error: 'Invalid demo request details.' });
+  }
+  if (fullName.length > 200 || business.length > 200 || city.length > 200) {
+    return jsonResponse({ success: false, error: 'Demo request details are too long.' });
+  }
+
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(DEMO_SHEET_NAME) || spreadsheet.insertSheet(DEMO_SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, DEMO_HEADERS.length).setValues([DEMO_HEADERS]);
+    sheet.setFrozenRows(1);
+  } else {
+    const headers = sheet.getRange(1, 1, 1, DEMO_HEADERS.length).getDisplayValues()[0];
+    if (!DEMO_HEADERS.every(function (header, index) { return headers[index] === header; })) {
+      throw new Error('Demo Requests sheet has unexpected column headers.');
+    }
+  }
+
+  sheet.appendRow([
+    new Date(body.timestamp || new Date().toISOString()),
+    safeCellValue(fullName),
+    safeCellValue(whatsapp),
+    safeCellValue(business),
+    safeCellValue(city),
+  ]);
+  SpreadsheetApp.flush();
+  return jsonResponse({ success: true, requestId: body.requestId });
 }
 
 function authorizeGoogleServices() {

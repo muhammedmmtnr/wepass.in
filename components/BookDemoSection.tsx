@@ -9,6 +9,7 @@ type DemoForm = {
   whatsappNumber: string;
   businessName: string;
   city: string;
+  website: string;
 };
 
 const initialForm: DemoForm = {
@@ -16,6 +17,7 @@ const initialForm: DemoForm = {
   whatsappNumber: '',
   businessName: '',
   city: '',
+  website: '',
 };
 
 const whatsappContact = '917406400140';
@@ -31,7 +33,6 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const dialogRef = useRef<HTMLElement>(null);
-  const requestId = useRef<string | null>(null);
   const submissionLock = useRef(false);
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    dialogRef.current?.querySelector<HTMLInputElement>('input')?.focus();
+    dialogRef.current?.querySelector<HTMLInputElement>('input:not([tabindex="-1"])')?.focus();
 
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -51,7 +52,6 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
   const updateField = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    requestId.current = null;
     setSubmitted(false);
     setError('');
   };
@@ -64,22 +64,18 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
     setError('');
 
     try {
-      requestId.current ??= crypto.randomUUID();
-      const response = await fetch('/api/demo-requests', {
+      const response = await fetch('/api/demo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, requestId: requestId.current }),
+        body: JSON.stringify(form),
       });
       const result: unknown = await response.json();
-
       if (
         !response.ok ||
         !result ||
         typeof result !== 'object' ||
         !('success' in result) ||
-        result.success !== true ||
-        !('leadId' in result) ||
-        typeof result.leadId !== 'string'
+        result.success !== true
       ) {
         const message =
           result && typeof result === 'object' && 'error' in result && typeof result.error === 'string'
@@ -90,10 +86,9 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
       }
 
       setSubmitted(true);
-      requestId.current = null;
     } catch (submitError) {
       console.error('Demo request submission failed:', submitError);
-      setError('We could not confirm your request was saved. Please try again.');
+      setError('We could not reach the demo request service. Check your connection and try again.');
     } finally {
       submissionLock.current = false;
       setSubmitting(false);
@@ -115,7 +110,7 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
     if (event.key !== 'Tab') return;
 
     const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
     );
     if (!focusable?.length) {
       event.preventDefault();
@@ -206,11 +201,13 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
                       placeholder="+91 98765 43210"
                       value={form.whatsappNumber}
                       onChange={updateField}
-                      maxLength={32}
+                      maxLength={16}
+                      pattern="\+[0-9]{8,15}"
+                      title="Use + followed by 8–15 digits, with no spaces."
                       aria-describedby="demo-phone-hint"
                       required
                     />
-                    <small id="demo-phone-hint">Include your country code, starting with +.</small>
+                    <small id="demo-phone-hint">Use + and your country code, followed by 8–15 digits without spaces.</small>
                   </div>
                   <div className={styles.field}>
                     <label htmlFor="demo-business-name">Restaurant / business name <span aria-hidden="true">*</span></label>
@@ -241,6 +238,19 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
                   </div>
                 </div>
 
+                <div className={styles.honeypot} aria-hidden="true">
+                  <label htmlFor="demo-website-confirm">Leave this field empty</label>
+                  <input
+                    id="demo-website-confirm"
+                    name="websiteConfirm"
+                    type="text"
+                    value={form.website}
+                    onChange={updateField}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
+
                 <button className={styles.submit} type="submit" disabled={submitting}>
                   {submitting ? (
                     <LoaderCircle className={styles.spinner} aria-hidden="true" />
@@ -250,7 +260,7 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
                   {submitting ? 'Sending request…' : 'Request a Free Demo'}
                   {!submitting && <ArrowRight className={styles.submitArrow} aria-hidden="true" />}
                 </button>
-                <p className={styles.privacyNote}>Your details are only used to arrange your personalized demo.</p>
+                <p className={styles.privacyNote}>Your request is saved securely, and our team will contact you to arrange your personalized demo.</p>
               </form>
             </>
           )}
