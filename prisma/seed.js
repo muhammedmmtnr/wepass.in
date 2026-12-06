@@ -455,6 +455,69 @@ async function main() {
     });
   }
 
+  // 10. Sample demo requests for the admin demo-leads view
+  const demoRequests = [
+    {
+      requestId: 'seed-demo-request-olive-001',
+      leadId: 'seed-demo-lead-olive-001',
+      contactPersonName: 'Demo Owner One',
+      businessName: 'DEMO - Olive Bistro',
+      businessType: 'Restaurant',
+      city: 'Bengaluru',
+      district: 'Bengaluru Urban',
+      state: 'Karnataka',
+      whatsappNumber: '+91 00000 00001',
+      email: 'demo.olive@example.com',
+      notes: 'Sample lead for demonstrating the admin demo-leads screen.',
+      status: 'NEW',
+      internalNotes: 'Seeded demo record. Not a real prospect; do not contact.',
+      isDemo: true,
+    },
+    {
+      requestId: 'seed-demo-request-saffron-002',
+      leadId: 'seed-demo-lead-saffron-002',
+      contactPersonName: 'Demo Owner Two',
+      businessName: 'DEMO - Saffron Table',
+      businessType: 'Restaurant',
+      city: 'Pune',
+      district: 'Pune',
+      state: 'Maharashtra',
+      whatsappNumber: '+91 00000 00002',
+      email: 'demo.saffron@example.com',
+      notes: 'Sample lead for demonstrating follow-up status.',
+      status: 'CONTACTED',
+      internalNotes: 'Seeded demo record. Not a real prospect; do not contact.',
+      isDemo: true,
+    },
+    {
+      requestId: 'seed-demo-request-cafe-003',
+      leadId: 'seed-demo-lead-cafe-003',
+      contactPersonName: 'Demo Owner Three',
+      businessName: 'DEMO - Garden Cafe',
+      businessType: 'Cafe',
+      city: 'Mumbai',
+      district: 'Mumbai Suburban',
+      state: 'Maharashtra',
+      whatsappNumber: '+91 00000 00003',
+      email: 'demo.garden@example.com',
+      notes: 'Sample lead with a scheduled demo appointment.',
+      preferredDemoDate: '2027-01-15',
+      preferredDemoTime: '10:00',
+      status: 'SCHEDULED',
+      scheduledDemoDate: new Date('2027-01-15T10:00:00+05:30'),
+      internalNotes: 'Seeded demo record. Not a real prospect; do not contact.',
+      isDemo: true,
+    },
+  ];
+
+  for (const demoRequest of demoRequests) {
+    await prisma.demoRequest.upsert({
+      where: { requestId: demoRequest.requestId },
+      update: {},
+      create: demoRequest,
+    });
+  }
+
   console.log('✅ WePass database seed completed successfully!');
   console.log(`Demo Restaurant: ${restaurant.name} (http://localhost:3000/r/${restaurant.slug})`);
   console.log(`Owner: owner@olivebistro.com / OwnerPassword123!`);

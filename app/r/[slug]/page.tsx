@@ -182,7 +182,7 @@ export default function RestaurantLandingPage({
             {restaurant.bannerUrl ? (
               <img
                 src={restaurant.bannerUrl}
-                alt=""
+                alt={`${restaurant.name} restaurant banner`}
                 className="h-14 w-14 shrink-0 rounded-2xl object-cover"
               />
             ) : (

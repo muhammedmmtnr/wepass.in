@@ -235,6 +235,13 @@
   text-align: center;
 }
 
+.privacyNote a {
+  color: #087c50;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .success,
 .error {
   display: flex;

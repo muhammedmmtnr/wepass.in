@@ -29,7 +29,7 @@ export default function BrandLogo({
       <div className={`relative shrink-0 overflow-hidden rounded-lg transition-transform group-hover:scale-[1.02] ${current.img}`}>
         <Image
           src="/brand/wepass-icon.png"
-          alt=""
+          alt="WePass logo"
           fill
           sizes="(max-width: 640px) 32px, 48px"
           className="object-cover"
@@ -43,7 +43,7 @@ export default function BrandLogo({
         </span>
         {showSubtitle && (
           <span className={`mt-1 whitespace-nowrap text-[9px] font-medium sm:text-[11px] ${tone === 'light' ? 'text-white/60' : 'text-slate-400'}`}>
-            Your Queue. Your Time. Your Table.
+            Every Queue. One Account.
           </span>
         )}
       </div>

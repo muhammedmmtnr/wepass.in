@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Utensils, Leaf, Award, Sparkles } from 'lucide-react';
+import { ArrowLeft, Utensils, Leaf, Award } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 
 export default function DigitalMenuPage({

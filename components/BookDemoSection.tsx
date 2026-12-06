@@ -155,7 +155,7 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
           <p className={styles.eyebrow}>A better guest experience starts here</p>
           <h2 id="book-demo-heading" className={styles.heading}>See WePass in Action</h2>
           <p className={styles.description}>
-            Discover a smarter way to manage restaurant queues, tables and guests. Request a free personalized demo.
+            Discover a smarter way to manage queues and guests from one account. Request a free personalized demo.
           </p>
 
           {submitted ? (
@@ -210,13 +210,13 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
                     <small id="demo-phone-hint">Use + and your country code, followed by 8–15 digits without spaces.</small>
                   </div>
                   <div className={styles.field}>
-                    <label htmlFor="demo-business-name">Restaurant / business name <span aria-hidden="true">*</span></label>
+                    <label htmlFor="demo-business-name">Business or queue name <span aria-hidden="true">*</span></label>
                     <input
                       id="demo-business-name"
                       name="businessName"
                       type="text"
                       autoComplete="organization"
-                      placeholder="Your restaurant or business"
+                      placeholder="Your business or queue"
                       value={form.businessName}
                       onChange={updateField}
                       maxLength={200}
@@ -260,7 +260,9 @@ export default function BookDemoSection({ isOpen, onClose }: BookDemoSectionProp
                   {submitting ? 'Sending request…' : 'Request a Free Demo'}
                   {!submitting && <ArrowRight className={styles.submitArrow} aria-hidden="true" />}
                 </button>
-                <p className={styles.privacyNote}>Your request is saved securely, and our team will contact you to arrange your personalized demo.</p>
+                <p className={styles.privacyNote}>
+                  Your details are used to handle this demo request. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms and Conditions</a>.
+                </p>
               </form>
             </>
           )}

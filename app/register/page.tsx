@@ -10,10 +10,8 @@ import {
   User,
   Phone,
   MapPin,
-  Utensils,
   AlertCircle,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 
@@ -79,14 +77,14 @@ export default function RegisterPage() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-xl font-black text-slate-900 tracking-tight">
-                Register Your Restaurant
+                Create Your Queue
               </h2>
               <p className="text-xs text-slate-500">
-                Receive one permanent static QR code and start managing your waitlist today.
+                Create a queue with one permanent QR code and manage it from your account.
               </p>
             </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-wepass-100 text-wepass-700">
-              <Sparkles className="h-5 w-5" />
+              <Store className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
 
@@ -101,7 +99,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Owner Full Name <span className="text-rose-500">*</span>
+                  Full Name <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -145,7 +143,7 @@ export default function RegisterPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="owner@restaurant.com"
+                    placeholder="you@business.com"
                     className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 pl-10 pr-3 py-2.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-wepass-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-wepass-500 transition"
                   />
                 </div>
@@ -169,10 +167,10 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Restaurant Info */}
+            {/* Queue Info */}
             <div className="pt-2 border-t border-slate-100">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Restaurant Brand Name <span className="text-rose-500">*</span>
+                Queue or Business Name <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <Store className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -181,7 +179,7 @@ export default function RegisterPage() {
                   required
                   value={restaurantName}
                   onChange={(e) => setRestaurantName(e.target.value)}
-                  placeholder="Your restaurant name"
+                  placeholder="Your queue or business name"
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 pl-10 pr-3 py-2.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-wepass-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-wepass-500 transition"
                 />
               </div>
@@ -190,7 +188,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Dining Category
+                  Queue Category
                 </label>
                 <select
                   value={category}
@@ -252,6 +250,16 @@ export default function RegisterPage() {
           <Link href="/login" className="font-bold text-wepass-700 hover:underline">
             Sign In →
           </Link>
+        </p>
+        <p className="mt-3 text-center text-[11px] leading-5 text-slate-400">
+          By creating an account, you agree to our{' '}
+          <Link href="/terms" className="font-semibold text-wepass-700 hover:underline">
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy" className="font-semibold text-wepass-700 hover:underline">
+            Privacy Policy
+          </Link>.
         </p>
       </div>
     </div>

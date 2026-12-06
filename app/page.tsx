@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -28,7 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
-import BookDemoSection from '@/components/BookDemoSection';
+import { homepageFaqs } from '@/lib/homepageFaqs';
 
 type ProofStats = {
   activeRestaurants: number;
@@ -37,31 +37,10 @@ type ProofStats = {
   averageWaitMinutes: number | null;
 };
 
-const faqs = [
-  {
-    question: 'Do guests need to download an app?',
-    answer: 'No. Guests scan the restaurant QR code and use a mobile-friendly page in their browser to join and track their place.',
-  },
-  {
-    question: 'How do guests know when their table is ready?',
-    answer: 'Their live tracking page updates when staff call them. Guests can confirm they are on the way with the “I’m Coming” action.',
-  },
-  {
-    question: 'Can staff call a party out of order?',
-    answer: 'If an earlier eligible party in the same size group is waiting, staff must record a reason before calling a later party. The exception is saved in the audit history.',
-  },
-  {
-    question: 'What if a guest changes their mind?',
-    answer: 'Guests can cancel from their live ticket page. Staff can also update a ticket from the queue desk, and the change is recorded.',
-  },
-  {
-    question: 'Does WePass send WhatsApp messages automatically?',
-    answer: 'No. The WhatsApp action opens a chat with a prepared message for staff to send. Opening a chat does not mean the message was delivered.',
-  },
-  {
-    question: 'How accurate is the estimated wait?',
-    answer: 'It is an estimate based on parties ahead in the guest’s size group and the restaurant’s configured wait-time setting. Actual table availability can change the wait.',
-  },
+const sampleQueueEntries = [
+  { token: 'A03', partySize: 2, status: 'Waiting', wait: '12 min' },
+  { token: 'B02', partySize: 4, status: 'Called', wait: 'Arrive now' },
+  { token: 'C01', partySize: 6, status: 'Waiting', wait: '24 min' },
 ];
 
 const navigationLinks = [
@@ -75,11 +54,11 @@ const navigationLinks = [
 
 export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('#top');
   const [proofStats, setProofStats] = useState<ProofStats | null>(null);
   const [proofError, setProofError] = useState(false);
   const [activeQueueUrl, setActiveQueueUrl] = useState<string | null>(null);
+  const [showSampleDetails, setShowSampleDetails] = useState(false);
 
   useEffect(() => {
     const sectionIds = ['home', 'about', 'how-it-works', 'product', 'pricing', 'contact'];
@@ -420,7 +399,6 @@ export default function HomePage() {
   }, []);
 
   const closeMenu = () => setMobileMenuOpen(false);
-  const closeDemo = useCallback(() => setDemoOpen(false), []);
 
   return (
     <main id="top" className="overflow-clip bg-white text-[#17231D]">
@@ -450,16 +428,15 @@ export default function HomePage() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  closeMenu();
-                  setDemoOpen(true);
-                }}
+              <a
+                href="https://wa.me/917406400140?text=Chat%20with%20WE%20PASS%20on%20WhatsApp"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={closeMenu}
                 className="home-demo-nav-button inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#A6F1B8] px-4 text-xs font-bold text-[#153528] transition hover:-translate-y-0.5 hover:bg-[#8DE8A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#237A50] focus-visible:ring-offset-2 sm:px-5"
               >
                 Book a Demo <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              </a>
               <button
                 type="button"
                 aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -490,7 +467,7 @@ export default function HomePage() {
                 </a>
               ))}
               <Link href="/login" onClick={closeMenu} className="mt-1 block rounded-xl border-t border-[#E8EEE9] px-3 py-3 text-sm font-semibold text-[#087C50]">
-                Restaurant sign in
+                Sign in
               </Link>
             </div>
           </nav>
@@ -502,130 +479,19 @@ export default function HomePage() {
         <div className="home-hero-rings" aria-hidden="true"><span /><span /></div>
         <div className="page-container relative mx-auto pt-24 text-center sm:pt-24 lg:pt-28">
           <div className="home-hero-copy mx-auto max-w-[900px]">
-            <p className="home-hero-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/55 px-3.5 py-1.5 text-[11px] font-semibold text-[#244636] backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-[#56D887] shadow-[0_0_0_5px_rgba(86,216,135,0.14)]" aria-hidden="true" />
-              Smart Queue Solution
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#237A50]">
+              The Original Pass
             </p>
             <h1 className="home-hero-heading text-[clamp(2.6rem,6.6vw,4.7rem)] font-bold leading-[0.98] tracking-[-0.065em] text-[#182630]">
-              <span className="home-heading-desktop">
-                One account
-                <br />
-                <span className="home-heading-accent">For your restaurant.</span>
-              </span>
-              <span className="home-heading-mobile">
-                One account
-                <br />
-                <span className="home-heading-accent">For your restaurant.</span>
-              </span>
+              A pass has always meant <span className="home-heading-accent">order.</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-[660px] text-sm font-medium leading-6 text-[#52625A] sm:mt-5 sm:text-base sm:leading-7">
-              Join restaurant queues,track your waiting time in real time.
-              <br className="hidden sm:block" /> Everything you need.
-            </p>
-          </div>
-
-          <div className="home-hero-stage relative mx-auto mt-4 grid w-full max-w-[1180px] items-center gap-4 pb-8 sm:mt-6 sm:pb-10 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_290px_minmax(0,1fr)] lg:gap-7 lg:pb-4">
-            <div className="home-hero-side home-hero-side-left">
-              <article className="home-float-card home-booking-card">
-                <span className="home-booking-thumb">
-                  <Image src="/brand/mascot.png" alt="WePass QR scan mascot" width={72} height={72} sizes="72px" />
-                </span>
-                <div className="min-w-0 flex-1 text-left">
-                  <p className="text-sm font-bold text-[#17231D]">Digital Queue Pass</p>
-                  <p className="mt-1 text-xs leading-5 text-[#69766F]">Created when you join a restaurant queue.</p>
-                  <p className="mt-2 inline-flex rounded-lg bg-[#E8F3EC] px-2.5 py-1 text-[11px] font-semibold text-[#237A50]">No guest app required</p>
-                </div>
-              </article>
-              <article className="home-float-card home-feature-card">
-                <span className="home-card-icon"><Armchair className="h-5 w-5" /></span>
-                <div className="text-left">
-                  <p className="text-sm font-bold text-[#17231D]">Table Availability</p>
-                  <p className="mt-1 text-xs leading-5 text-[#69766F]">See table status managed by the restaurant.</p>
-                </div>
-              </article>
-            </div>
-
-            <div className="home-product-preview relative z-10 mx-auto w-full max-w-[290px] text-left" aria-label="Illustrative WePass guest queue pass">
-              <div className="home-product-status">
-                <span className="home-phone-camera" aria-hidden="true" />
-                <span className="text-[9px] font-bold tracking-[0.12em] text-[#52635A]">WEPASS QUEUE PASS</span>
-                <span className="home-product-preview-label">PREVIEW</span>
-              </div>
-              <div className="home-product-content">
-                {activeQueueUrl ? (
-                  <iframe title="Your live WePass queue pass" src={activeQueueUrl} loading="lazy" />
-                ) : (
-                  <>
-                    <div className="home-phone-restaurant">
-                      <Image src="/brand/wepass-icon.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg object-cover" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-[#17231D]">Your restaurant</p>
-                        <p className="text-[9px] text-[#69766F]">Restaurant details appear after joining</p>
-                      </div>
-                    </div>
-                    <div className="home-phone-confirmation">
-                      <span className="home-phone-check"><Check className="h-4 w-4" /></span>
-                      <h2>You’re in the queue!</h2>
-                      <p>Thanks for joining. Keep this page open to follow your place in line.</p>
-                    </div>
-                    <div className="home-phone-token">
-                      <div><span>Queue token</span><strong>Assigned on join</strong></div>
-                      <div><span>Parties ahead</span><strong>Updates live</strong></div>
-                    </div>
-                    <div className="home-phone-details">
-                      <div><Armchair /><span>Table</span><strong>When ready</strong></div>
-                      <div><UsersRound /><span>Party size</span><strong>Your group</strong></div>
-                      <div><Clock3 /><span>Joined at</span><strong>When joined</strong></div>
-                    </div>
-                    <span className="home-phone-leave">Leave Queue</span>
-                    <div className="home-phone-tracking">
-                      <strong>Queue tracking</strong>
-                      <p>Your live status updates as your turn gets closer.</p>
-                      <span><i /> Status updates appear after joining</span>
-                    </div>
-                    <p className="home-phone-note">Illustrative preview. Real queue details come from your restaurant.</p>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="home-hero-side home-hero-side-right">
-              <article className="home-float-card home-stats-card">
-                <div className="flex items-start gap-3">
-                  <span className="home-card-icon"><ChartNoAxesColumnIncreasing className="h-5 w-5" /></span>
-                  <div className="min-w-0 flex-1 text-left">
-                    <p className="text-sm font-bold text-[#17231D]">Live Queue Statistics</p>
-                    <div className="mt-4 grid grid-cols-3 divide-x divide-[#E5ECE7]">
-                      {[
-                        ['Restaurants', proofStats?.activeRestaurants.toLocaleString() ?? '—'],
-                        ['Waiting', proofStats?.partiesWaiting.toLocaleString() ?? '—'],
-                        ['Served', proofStats?.guestsServed.toLocaleString() ?? '—'],
-                      ].map(([label, value]) => (
-                        <div key={label} className="px-2 first:pl-0 last:pr-0">
-                          <p className="text-lg font-bold leading-none text-[#17231D]">{value}</p>
-                          <p className="mt-1.5 text-[10px] text-[#69766F]">{label}</p>
-                        </div>
-                      ))}
-                    </div>
-                    {proofError && <p className="mt-2 text-[10px] text-[#69766F]">Live statistics are temporarily unavailable.</p>}
-                  </div>
-                </div>
-              </article>
-              <article className="home-float-card home-feature-card">
-                <span className="home-card-icon"><BellRing className="h-5 w-5" /></span>
-                <div className="text-left">
-                  <p className="text-sm font-bold text-[#17231D]">One Account for Restaurant</p>
-                  <p className="mt-1 text-xs leading-5 text-[#69766F]">Manage queues, book tables &amp; more.</p>
-                </div>
-              </article>
-            </div>
-          </div>
-          <div className="home-hero-benefits mx-auto flex max-w-xl flex-wrap justify-center gap-x-5 gap-y-2 pb-7 text-[11px] font-medium text-[#506258] sm:gap-x-7 sm:pb-9 sm:text-xs">
-            {['No guest app required', 'One permanent QR', 'Live queue updates'].map((item) => (
-              <span key={item} className="inline-flex items-center gap-2">
-                <Check className="h-3.5 w-3.5 text-[#12834F]" /> {item}
-              </span>
-            ))}
+            {activeQueueUrl && (
+              <p className="mt-5">
+                <Link href={activeQueueUrl} className="font-semibold text-[#087C50] underline underline-offset-4">
+                  Return to your active queue
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -636,20 +502,20 @@ export default function HomePage() {
             <div className="home-about-copy" data-about-reveal="copy">
               <p className="home-eyebrow"><span /> About WePass</p>
               <h2 className="home-section-title mt-4">
-                Smarter Queue Management for a <span>Better Dining Experience.</span>
+                Smarter Queue Management for a <span>Better Guest Experience.</span>
               </h2>
               <p className="home-about-description">
-                WePass helps restaurants manage queue flow and perations, while guests follow their place in line from a mobile browser.
+                One account. Your business. WePass helps your team manage every queue and guest flow, while guests follow their place in line from a mobile browser.
               </p>
 
               <div className="home-about-stats" role="group" aria-label="Live WePass platform statistics">
                 <div className="home-about-stat">
                   <UsersRound aria-hidden="true" />
-                  <span><strong>{proofStats?.guestsServed.toLocaleString() ?? '—'}</strong><small>Guests served</small></span>
+                  <span><strong>{proofStats?.guestsServed.toLocaleString() ?? 'Loading'}</strong><small>Guests served</small></span>
                 </div>
                 <div className="home-about-stat">
                   <Building2 aria-hidden="true" />
-                  <span><strong>{proofStats?.activeRestaurants.toLocaleString() ?? '—'}</strong><small>Active restaurants</small></span>
+                  <span><strong>{proofStats?.activeRestaurants.toLocaleString() ?? 'Loading'}</strong><small>Active queues</small></span>
                 </div>
                 <div className="home-about-stat">
                   <Timer aria-hidden="true" />
@@ -659,7 +525,7 @@ export default function HomePage() {
                         ? proofStats.averageWaitMinutes === null
                           ? 'No data'
                           : `${proofStats.averageWaitMinutes} min`
-                        : '—'}
+                        : 'Loading'}
                     </strong>
                     <small>Average wait to seat</small>
                   </span>
@@ -672,9 +538,61 @@ export default function HomePage() {
               )}
               <p className="home-about-stats-note">Live platform activity; guest and wait-time totals cover the last 7 days.</p>
 
-              <Link href="#how-it-works" className="home-outline-button mt-7">
-                Learn More <ArrowRight className="h-4 w-4" />
-              </Link>
+              <button
+                type="button"
+                className="home-outline-button mt-7"
+                aria-expanded={showSampleDetails}
+                aria-controls="sample-demo-details"
+                onClick={() => setShowSampleDetails((visible) => !visible)}
+              >
+                {showSampleDetails ? 'Hide Demo Details' : 'Get More Details'}
+                <ChevronDown className={`h-4 w-4 transition-transform${showSampleDetails ? ' rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+              {showSampleDetails && (
+                <div
+                  id="sample-demo-details"
+                  className="mt-5 rounded-2xl border border-[#D8E8DE] bg-[#F6FAF7] p-4 sm:p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-bold text-[#17231D]">The Olive Bistro</h3>
+                      <p className="mt-1 text-xs text-[#69766F]">Sample restaurant queue</p>
+                    </div>
+                    <span className="rounded-full bg-[#E3F5E9] px-3 py-1 text-xs font-semibold text-[#237A50]">
+                      Open
+                    </span>
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    {[
+                      ['Waiting', '2 parties'],
+                      ['Est. wait', '12 min'],
+                      ['Tables free', '3'],
+                    ].map(([label, value]) => (
+                      <div key={label} className="rounded-xl border border-[#E5ECE7] bg-white p-3">
+                        <p className="text-[10px] text-[#69766F]">{label}</p>
+                        <p className="mt-1 text-sm font-bold text-[#17231D]">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 overflow-hidden rounded-xl border border-[#E5ECE7] bg-white">
+                    <div className="grid grid-cols-3 gap-2 border-b border-[#E5ECE7] px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-[#69766F]">
+                      <span>Token</span>
+                      <span>Party / status</span>
+                      <span>Wait</span>
+                    </div>
+                    {sampleQueueEntries.map((entry) => (
+                      <div key={entry.token} className="grid grid-cols-3 gap-2 border-b border-[#E5ECE7] px-3 py-2.5 text-xs last:border-0">
+                        <span className="font-bold text-[#17231D]">{entry.token}</span>
+                        <span className="text-[#52625A]">{entry.partySize} guests · {entry.status}</span>
+                        <span className="text-[#52625A]">{entry.wait}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[11px] leading-5 text-[#69766F]">
+                    Illustrative demo data only; these figures are not live restaurant activity.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="home-about-visual" data-about-reveal="visual">
@@ -696,9 +614,6 @@ export default function HomePage() {
                 <span><ChartNoAxesColumnIncreasing aria-hidden="true" /></span>
                 <p><strong>Clearer queue flow</strong><small>Live status from the restaurant</small></p>
               </div>
-              <span className="home-about-spark home-about-spark-one" aria-hidden="true" />
-              <span className="home-about-spark home-about-spark-two" aria-hidden="true" />
-              <span className="home-about-spark home-about-spark-three" aria-hidden="true" />
             </div>
           </div>
 
@@ -707,12 +622,12 @@ export default function HomePage() {
               {
                 Icon: Rocket,
                 title: 'Our Mission',
-                description: 'Make restaurant queues easier to manage and easier for guests to follow.',
+                description: 'Make queues easier to manage and easier for guests to follow.',
               },
               {
                 Icon: Gem,
                 title: 'Our Vision',
-                description: 'A more seamless dining experience for guests and restaurant teams.',
+                description: 'A smoother waiting experience for guests and operations teams.',
               },
               {
                 Icon: Handshake,
@@ -740,7 +655,7 @@ export default function HomePage() {
         <div className="page-container mx-auto">
           <div className="mx-auto max-w-3xl text-center">
             <p className="home-eyebrow justify-center"><span /> How It Works</p>
-            <h2 className="home-section-title mt-4">A simple 3-step process <span>for a smoother dining experience.</span></h2>
+            <h2 className="home-section-title mt-4">A simple 3-step process <span>for a smoother waiting experience.</span></h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#69766F] sm:text-base">Scan, join, and follow your place in the queue—all from your phone.</p>
           </div>
           <div className="home-step-grid">
@@ -748,7 +663,7 @@ export default function HomePage() {
               {
                 Icon: QrCode,
                 title: 'Scan the QR code',
-                description: 'Scan the WePass QR code available at the restaurant.',
+                description: 'Scan the WePass QR code for the active queue.',
                 visual: 'scan',
               },
               {
@@ -769,7 +684,7 @@ export default function HomePage() {
                   <span className="home-step-number" aria-label={`Step ${index + 1}`}>{index + 1}</span>
                   <h3>{title}</h3>
                   <p>{description}</p>
-                  <div className={`home-step-visual home-step-visual-${visual}`} aria-hidden="true">
+                  <div className={`home-step-visual home-step-visual-${visual}`} aria-hidden={visual !== 'track'}>
                     {visual === 'scan' && (
                       <div className="home-step-qr-art">
                         <span className="home-step-corner home-step-corner-tl" />
@@ -783,7 +698,7 @@ export default function HomePage() {
                       <div className="home-step-phone">
                         <div className="home-step-phone-camera" />
                         <div className="home-step-phone-brand">
-                          <Image src="/brand/wepass-icon.png" alt="" width={18} height={18} />
+                          <Image src="/brand/wepass-icon.png" alt="WePass icon on the guest's queue pass" width={18} height={18} />
                           <strong>WePass</strong>
                         </div>
                         <span className="home-step-phone-check"><Check /></span>
@@ -796,7 +711,7 @@ export default function HomePage() {
                       <div className="home-step-track-art">
                         <Image
                           src="/brand/queue-table.png"
-                          alt=""
+                          alt="Queue operations ready for guests"
                           fill
                           sizes="(max-width: 767px) 90vw, 30vw"
                           className="home-step-table-image"
@@ -827,12 +742,17 @@ export default function HomePage() {
               <p className="home-eyebrow"><span /><ChartNoAxesColumnIncreasing aria-hidden="true" /> Powerful Features</p>
               <h2 className="home-section-title mt-5">Smarter Queue <span>Management</span></h2>
               <p className="mt-5 max-w-xl text-sm leading-7 text-[#53665D] sm:text-base">
-                Everything your team needs to manage restaurant queues and give guests a clearer dining experience.
+                Everything your team needs to manage every queue and give guests a clearer waiting experience.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <button type="button" onClick={() => setDemoOpen(true)} className="home-primary-button">
+                <a
+                  href="https://wa.me/917406400140?text=Chat%20with%20WE%20PASS%20on%20WhatsApp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="home-primary-button"
+                >
                   Book a Demo <ArrowRight className="h-4 w-4" />
-                </button>
+                </a>
                 <Link href="#how-it-works" className="home-outline-button">
                   Explore how it works
                 </Link>
@@ -846,11 +766,11 @@ export default function HomePage() {
             <div className="home-dashboard-preview" data-feature-reveal="dashboard" role="region" aria-label="WePass dashboard preview with live platform statistics">
               <div className="home-dashboard-topbar">
                 <div className="home-dashboard-brand">
-                  <Image src="/brand/wepass-icon.png" alt="" width={24} height={24} className="h-6 w-6 rounded-md object-cover" />
+                  <Image src="/brand/wepass-icon.png" alt="WePass management platform icon" width={24} height={24} className="h-6 w-6 rounded-md object-cover" />
                   <span>WePass</span>
                 </div>
                 <div className="home-dashboard-topbar-meta">
-                  <span className="home-dashboard-preview-label">Restaurant workspace</span>
+                  <span className="home-dashboard-preview-label">Queue workspace</span>
                   <span className="home-dashboard-preview-scope">Platform overview</span>
                 </div>
               </div>
@@ -859,7 +779,7 @@ export default function HomePage() {
                   <span className="home-dashboard-nav-item active"><Home /><span>Overview</span></span>
                   <span className="home-dashboard-nav-item"><UsersRound /><span>Queue</span></span>
                   <span className="home-dashboard-nav-item"><ChartNoAxesColumnIncreasing /><span>Reports</span></span>
-                  <span className="home-dashboard-nav-item"><Utensils /><span>Restaurant settings</span></span>
+                  <span className="home-dashboard-nav-item"><Utensils /><span>Queue settings</span></span>
                   <span className="home-dashboard-nav-item"><QrCode /><span>QR code</span></span>
                   <span className="home-dashboard-nav-item"><UserRound /><span>Account profile</span></span>
                 </aside>
@@ -882,10 +802,10 @@ export default function HomePage() {
                   </div>
                   <div className="home-dashboard-metrics">
                     {[
-                      { label: 'Active restaurants', note: 'Currently active', value: proofStats?.activeRestaurants.toLocaleString() ?? '—', Icon: Building2, color: 'green' },
-                      { label: 'Parties waiting', note: 'Across active restaurants', value: proofStats?.partiesWaiting.toLocaleString() ?? '—', Icon: UsersRound, color: 'blue' },
-                      { label: 'Guests served', note: 'Last 30 days', value: proofStats?.guestsServed.toLocaleString() ?? '—', Icon: Check, color: 'purple' },
-                      { label: 'Average wait to seat', note: 'Last 30 days', value: proofStats?.averageWaitMinutes == null ? '—' : `${proofStats.averageWaitMinutes} min`, Icon: Timer, color: 'orange' },
+                      { label: 'Active queues', note: 'Currently active', value: proofStats?.activeRestaurants.toLocaleString() ?? 'Loading', Icon: Building2, color: 'green' },
+                      { label: 'Parties waiting', note: 'Across active queues', value: proofStats?.partiesWaiting.toLocaleString() ?? 'Loading', Icon: UsersRound, color: 'blue' },
+                      { label: 'Guests served', note: 'Last 30 days', value: proofStats?.guestsServed.toLocaleString() ?? 'Loading', Icon: Check, color: 'purple' },
+                      { label: 'Average wait to seat', note: 'Last 30 days', value: proofStats?.averageWaitMinutes == null ? 'Loading' : `${proofStats.averageWaitMinutes} min`, Icon: Timer, color: 'orange' },
                     ].map(({ label, note, value, Icon, color }) => (
                       <div className="home-dashboard-stat-card" key={label}>
                         <span className={`home-dashboard-stat-icon ${color}`}><Icon /></span>
@@ -942,7 +862,7 @@ export default function HomePage() {
               {
                 icon: Clock3,
                 title: 'Live Queue Overview',
-                description: 'Keep track of queue activity and guest status from your restaurant account.',
+                description: 'Keep track of queue activity and guest status from one account.',
               },
               {
                 icon: QrCode,
@@ -977,7 +897,7 @@ export default function HomePage() {
         <div className="page-container mx-auto">
           <div className="mx-auto max-w-3xl text-center">
             <p className="home-eyebrow justify-center"><span /> Why choose WePass</p>
-            <h2 className="home-section-title mt-4">Better experiences for customers. <span>Smarter operations for restaurants.</span></h2>
+            <h2 className="home-section-title mt-4">Better experiences for customers. <span>Smarter operations for every team.</span></h2>
           </div>
           <div className="mt-9 grid gap-4 md:grid-cols-2">
             <article className="home-benefit-card">
@@ -993,12 +913,12 @@ export default function HomePage() {
             </article>
             <article className="home-benefit-card home-benefit-card-green">
               <span className="home-benefit-icon"><ShieldCheck /></span>
-              <h3>For restaurants</h3>
-              <p>Give your team a clearer way to manage the guest flow.</p>
+              <h3>For teams</h3>
+              <p>Manage multiple queues from one account.</p>
               <ul>
                 <li><Check />Organize walk-ins and queue activity</li>
-                <li><Check />Manage tables and guest calls</li>
-                <li><Check />Keep an eye on table utilization</li>
+                <li><Check />Manage guest calls and queue status</li>
+                <li><Check />Switch between queues in one account</li>
                 <li><Check />Review queue activity and exceptions</li>
               </ul>
             </article>
@@ -1016,7 +936,7 @@ export default function HomePage() {
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#237A50]">Real usage. Real operations.</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#17231D] sm:text-4xl">Proof in the queue.</h2>
             </div>
-            <p className="max-w-md text-sm leading-6 text-[#69766F]">Live totals from active, non-demo restaurants, calculated from actual queue records.</p>
+            <p className="max-w-md text-sm leading-6 text-[#69766F]">Live totals from active, non-demo queues, calculated from actual queue records.</p>
           </div>
           {proofError ? (
             <p role="status" className="mt-8 rounded-2xl border border-[#E5ECE7] bg-[#F8FAF8] p-5 text-sm text-[#69766F]">Usage statistics are temporarily unavailable.</p>
@@ -1024,10 +944,10 @@ export default function HomePage() {
             <>
               <div className="mt-9 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
-                  ['Active restaurants', proofStats?.activeRestaurants.toLocaleString() ?? '—', 'Currently active'],
-                  ['Guests served', proofStats?.guestsServed.toLocaleString() ?? '—', 'Last 30 days'],
-                  ['Parties waiting', proofStats?.partiesWaiting.toLocaleString() ?? '—', 'Across active restaurants'],
-                  ['Average wait to seat', proofStats ? proofStats.averageWaitMinutes == null ? 'No data' : `${proofStats.averageWaitMinutes} min` : '—', 'Last 30 days'],
+                  ['Active queues', proofStats?.activeRestaurants.toLocaleString() ?? 'Loading', 'Currently active'],
+                  ['Guests served', proofStats?.guestsServed.toLocaleString() ?? 'Loading', 'Last 30 days'],
+                  ['Parties waiting', proofStats?.partiesWaiting.toLocaleString() ?? 'Loading', 'Across active queues'],
+                  ['Average wait to seat', proofStats ? proofStats.averageWaitMinutes == null ? 'No data' : `${proofStats.averageWaitMinutes} min` : 'Loading', 'Last 30 days'],
                 ].map(([label, value, note]) => (
                   <div key={label} className="border-t border-[#B8EBD0] py-5">
                     <p className="text-3xl font-semibold tracking-tight text-[#237A50]">{value}</p>
@@ -1046,7 +966,7 @@ export default function HomePage() {
         <div className="page-container mx-auto">
           <div className="mx-auto max-w-3xl text-center">
             <p className="home-eyebrow justify-center"><span /> Pricing</p>
-            <h2 className="home-section-title mx-auto mt-4">Simple, transparent pricing <span>for every restaurant.</span></h2>
+            <h2 className="home-section-title mx-auto mt-4">Simple, transparent pricing <span>for every queue.</span></h2>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#66736A] sm:text-base">Choose the plan that fits your needs. Upgrade anytime.</p>
           </div>
           <div className="home-pricing-grid">
@@ -1056,7 +976,7 @@ export default function HomePage() {
                 cadence: 'Monthly',
                 price: '₹299',
                 unit: '/ month',
-                features: ['Basic platform functionality', 'No data access', 'Standard features', 'Monthly subscription validity'],
+                features: ['Core queue features', 'Standard features', 'Monthly subscription validity'],
                 note: 'Best for customers who need basic functionality.',
                 action: 'Book a Demo',
               },
@@ -1065,8 +985,8 @@ export default function HomePage() {
                 cadence: 'Monthly',
                 price: '₹599',
                 unit: '/ month',
-                features: ['All Basic functionality', 'Data access', 'Advanced features', 'Reports and insights', 'Three-month subscription validity'],
-                note: 'Best for customers who need data and advanced functionality.',
+                features: ['All Basic functionality', 'Data access', 'Advanced features', 'Reports and insights', 'Access valid for three months from activation'],
+                note: '₹599 per month. Access is valid for three months from activation; renew to continue using Premium.',
                 action: 'Book a Demo',
                 popular: true,
               },
@@ -1095,13 +1015,14 @@ export default function HomePage() {
                   ))}
                 </ul>
                 <p className="home-pricing-note">{plan.note}</p>
-                <button
-                  type="button"
-                  onClick={() => setDemoOpen(true)}
+                <a
+                  href="https://wa.me/917406400140?text=Chat%20with%20WE%20PASS%20on%20WhatsApp"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={plan.popular ? 'home-pricing-action home-pricing-action-primary' : 'home-pricing-action'}
                 >
                   {plan.action} <ArrowRight aria-hidden="true" />
-                </button>
+                </a>
               </article>
             ))}
           </div>
@@ -1119,7 +1040,7 @@ export default function HomePage() {
             <p className="mt-4 max-w-sm text-sm leading-6 text-[#69766F]">Practical answers for guests, hosts and restaurant owners.</p>
           </div>
           <div className="divide-y divide-[#E5ECE7] border-y border-[#E5ECE7]">
-            {faqs.map((item) => (
+            {homepageFaqs.map((item) => (
               <details key={item.question} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[#17231D] marker:content-none">
                   {item.question}
@@ -1131,9 +1052,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <BookDemoSection isOpen={demoOpen} onClose={closeDemo} />
-
       <footer className="home-footer">
         <div className="home-footer-orbit home-footer-orbit-left" aria-hidden="true" />
         <div className="home-footer-orbit home-footer-orbit-right" aria-hidden="true" />
@@ -1141,7 +1059,7 @@ export default function HomePage() {
           <div className="home-footer-main">
             <div className="home-footer-brand">
               <BrandLogo size="md" tone="light" />
-              <p>One account for your restaurant. Smarter queues and more seamless visits for everyone.</p>
+              <p>The Original Pass. One account. Your business. Smarter waiting and more seamless visits for everyone.</p>
               <a
                 href="https://wa.me/917406400140?text=Chat%20with%20WE%20PASS%20on%20WhatsApp"
                 target="_blank"
@@ -1152,6 +1070,7 @@ export default function HomePage() {
                 <span>+91 74064 00140 <small>WhatsApp support</small></span>
               </a>
               <nav className="home-footer-socials" aria-label="WePass social media">
+                {/* TODO: Confirm whether "wepass.offical" is the intended Instagram handle. */}
                 <a
                   href="https://www.instagram.com/wepass.offical/"
                   target="_blank"
@@ -1170,16 +1089,6 @@ export default function HomePage() {
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452z" />
-                  </svg>
-                </a>
-                <a
-                  href="https://x.com/home"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WePass on X"
-                >
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" />
                   </svg>
                 </a>
                 <a
@@ -1205,6 +1114,8 @@ export default function HomePage() {
                   ['Features', '#product'],
                   ['Pricing', '#pricing'],
                   ['Contact', '#contact'],
+                  ['Privacy Policy', '/privacy'],
+                  ['Terms of Service', '/terms'],
                 ].map(([label, href]) => (
                   <li key={label}><a href={href}>{label}</a></li>
                 ))}

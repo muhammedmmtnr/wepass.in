@@ -1982,31 +1982,6 @@ select {
   line-height: 1.35;
 }
 
-.home-about-spark {
-  position: absolute;
-  z-index: 2;
-  right: 9%;
-  top: 12%;
-  width: 0.24rem;
-  height: 1.25rem;
-  border-radius: 99px;
-  background: #10bd78;
-  transform: rotate(25deg);
-}
-
-.home-about-spark-two {
-  right: 6%;
-  top: 17%;
-  transform: rotate(62deg);
-}
-
-.home-about-spark-three {
-  right: 12%;
-  top: 7%;
-  height: 0.9rem;
-  transform: rotate(4deg);
-}
-
 .home-purpose-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

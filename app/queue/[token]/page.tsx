@@ -12,7 +12,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Phone,
-  Sparkles,
   RefreshCw,
   Bell,
   X,
@@ -355,7 +354,7 @@ export default function GuestQueueTrackingPage({
         {ticket.status === 'SEATED' && (
           <div className="mb-5 rounded-3xl bg-gradient-to-br from-wepass-700 to-wepass-500 p-6 text-white shadow-float text-center">
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-3xl bg-white/20 backdrop-blur-md text-white">
-              <Sparkles className="h-8 w-8 text-amber-300" />
+              <CheckCircle2 className="h-8 w-8 text-white" />
             </div>
             <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
               Seated Successfully

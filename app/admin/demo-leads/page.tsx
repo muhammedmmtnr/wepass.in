@@ -13,6 +13,7 @@ type DemoLead = {
   whatsappNumber: string;
   city: string | null;
   status: LeadStatus;
+  isDemo: boolean;
   createdAt: string;
   scheduledDemoDate: string | null;
   internalNotes: string;
@@ -283,18 +284,31 @@ export default function DemoLeadsPage() {
                         </td>
                         <td className="px-4 py-4">
                           <p className="text-sm font-bold text-slate-900">{lead.contactPersonName}</p>
-                          <p className="mt-1 text-xs text-slate-600">{lead.businessName}</p>
+                          <p className="mt-1 text-xs text-slate-600">
+                            {lead.businessName}
+                            {lead.isDemo && (
+                              <span className="ml-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                                DEMO
+                              </span>
+                            )}
+                          </p>
                         </td>
                         <td className="px-4 py-4">
-                          <a
-                            href={`https://wa.me/${phoneDigits}?text=${message}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-900"
-                          >
-                            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                            {lead.whatsappNumber}
-                          </a>
+                          {lead.isDemo ? (
+                            <span className="text-sm text-slate-500">
+                              {lead.whatsappNumber} (sample)
+                            </span>
+                          ) : (
+                            <a
+                              href={`https://wa.me/${phoneDigits}?text=${message}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-900"
+                            >
+                              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                              {lead.whatsappNumber}
+                            </a>
+                          )}
                           <p className="mt-1 text-xs text-slate-500">{lead.city || 'City not provided'}</p>
                         </td>
                         <td className="px-4 py-4">

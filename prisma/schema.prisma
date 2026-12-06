@@ -276,6 +276,7 @@ model DemoRequest {
   preferredDemoTime           String   @default("")
   demoDuration                Int      @default(30)
   status                      String   @default("NEW")
+  isDemo                      Boolean  @default(false)
   scheduledDemoDate           DateTime?
   internalNotes               String   @default("")
   sheetsStatus                String   @default("PENDING")

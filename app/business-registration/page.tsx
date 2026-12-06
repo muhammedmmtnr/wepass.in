@@ -196,7 +196,7 @@ export default function BusinessRegistrationPage() {
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15">
               <Building2 className="h-6 w-6" />
             </div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-50">WE PASS for restaurants</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-50">WE PASS for every queue</p>
             <h1 className={`${styles.title} mt-2 text-3xl font-black tracking-tight sm:text-4xl`}>Let’s improve your guest experience.</h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-emerald-50 sm:text-base">
               Tell us about your business and what you need. Our team will get in touch to help you get started.
@@ -362,16 +362,14 @@ export default function BusinessRegistrationPage() {
                   {submitting && <LoaderCircle className="mr-2 inline h-4 w-4 animate-spin" aria-hidden="true" />}
                   {submitting ? 'Submitting…' : 'Send business enquiry'}
                 </button>
-                <button
-                  type="submit"
-                  name="requestType"
-                  value="demo_booking"
-                  disabled={submitting}
+                <a
+                  href="https://wa.me/917406400140?text=Chat%20with%20WE%20PASS%20on%20WhatsApp"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full rounded-xl bg-[#237A50] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#087c50] focus:outline-none focus:ring-2 focus:ring-[#237A50] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
-                  {submitting && <LoaderCircle className="mr-2 inline h-4 w-4 animate-spin" aria-hidden="true" />}
-                  {submitting ? 'Submitting…' : 'Book a demo'}
-                </button>
+                  Book a demo
+                </a>
               </div>
             </form>
 
@@ -380,6 +378,11 @@ export default function BusinessRegistrationPage() {
               <Link href="/login" className="font-semibold text-[#237A50] hover:underline">Sign in</Link>
               {' · '}
               <Link href="/register" className="font-semibold text-[#237A50] hover:underline">Create an account</Link>
+            </p>
+            <p className="mt-3 text-center text-xs text-slate-500">
+              <Link href="/privacy" className="font-semibold text-[#237A50] hover:underline">Privacy Policy</Link>
+              {' · '}
+              <Link href="/terms" className="font-semibold text-[#237A50] hover:underline">Terms of Service</Link>
             </p>
           </div>
         </section>

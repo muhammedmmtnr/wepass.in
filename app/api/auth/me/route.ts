@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getAuthSession } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     const session = await getAuthSession(req);
@@ -51,13 +53,22 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ authenticated: false, user: null }, { status: 404 });
     }
 
-    const currentRestaurant =
-      user.ownedRestaurants[0] || user.staffProfiles[0]?.restaurant || null;
+    const managedRestaurants = [
+      ...user.ownedRestaurants,
+      ...user.staffProfiles
+        .map((profile) => profile.restaurant)
+        .filter((restaurant) => !user.ownedRestaurants.some((owned) => owned.id === restaurant.id)),
+    ];
+    const sessionRestaurant = managedRestaurants.find(
+      (restaurant) => restaurant.id === session.restaurantId,
+    );
+    const currentRestaurant = sessionRestaurant || managedRestaurants[0] || null;
 
     return NextResponse.json({
       authenticated: true,
       user: {
         ...user,
+        managedRestaurants,
         currentRestaurant,
       },
     });
